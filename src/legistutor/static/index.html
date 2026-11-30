@@ -349,7 +349,7 @@
     </div>
     <div class="card">
       <h2 id="lawOrdTitle">County ordinances</h2>
-      <div class="sub">As published on the county's website. Select one for its text, the statutes it cites, and the matters that cite it.</div>
+      <div class="sub">As published on the county's website.</div>
       <div id="lawOrdinances" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -744,7 +744,7 @@ function renderMatter(data) {
         data.tags.storyline ? storylineLink(data.tags.storyline.id, `Storyline: ${clip(data.tags.storyline.name, 60)} (${plural(data.tags.storyline.matters, "matter")})`, { class: "pill" }) : null)) : null,
     el("div", { class: "card" },
       el("h2", {}, "Path through boards and committees"),
-      el("div", { class: "sub" }, "Each dot is one appearance on an agenda, left to right in date order. A hollow dot has no action recorded yet."),
+      el("div", { class: "sub" }, "Each dot is one appearance on an agenda. A hollow dot has no action recorded yet."),
       journeyChart(data.journey),
       chartData(`Path of ${card.file_number} through boards and committees`, ["Date", "Matter", "Board or committee", "Action", "Result", "Sent to"],
         rows.map((r) => [fmtDate(r.date), r.file, r.body, r.action || "On agenda, no action yet", r.result || "", r.referred_to || ""]), `${card.file_number}-path.csv`)),
@@ -1105,10 +1105,10 @@ function readingFoot(info, again) {
     info.basis && info.basis !== "whole" ? alertBox("info", info.coverage) : null,
     info.unsupported && info.unsupported.length ? alertBox("warn", "Check this against the text. It names places that are not in what the model read:",
       el("ul", {}, info.unsupported.map((item) => el("li", {}, item)))) : null,
-    info.current === false ? alertBox("warn", "The text or the model has changed since this was written." + (again ? " Select Write again to update it." : "")) : null,
+    info.current === false ? alertBox("warn", "The text or the model has changed since this was written." + (again ? " Select Rewrite summary to update it." : "")) : null,
     el("div", { class: "note" }, `Written by ${info.model}${when}` + (info.seconds ? ` in ${info.seconds} seconds` : "") +
       (info.basis === "whole" ? ", from all of the text on this page. " : ". "),
-      again ? el("button", { class: "btn small", type: "button", onclick: again }, "Write again") : null)];
+      again ? el("button", { class: "btn small", type: "button", onclick: again }, "Rewrite summary") : null)];
 }
 function readerCard(node, noun) {
   if (lawStream) { lawStream.close(); lawStream = null; }
@@ -1157,8 +1157,7 @@ function readerCard(node, noun) {
     el("form", { class: "ask", onsubmit: (event) => { event.preventDefault(); if (input.value.trim()) run(input.value.trim(), false); } },
       input, el("button", { class: "btn", type: "submit" }, "Ask")),
     answerBox, answerFoot,
-    el("div", { class: "note" }, `The model writes these from the text of this ${noun} and nothing else. It can misread, and it does not see other law that may affect it. ` +
-      "What the law means for the county is for the County Attorney's Office to decide."));
+    el("div", { class: "note" }, `A large language model uses the question and the ${noun} text to generate an answer; it does not read other laws or any external sources, and it may be incomplete or incorrect. This is an AI summary, not a legal interpretation.`));
 }
 function renderStatute(node) {
   const fetched = node.fetched;
@@ -1171,7 +1170,7 @@ function renderStatute(node) {
     fetched ? null : alertBox("warn", node.kind === "section"
       ? "This number is cited in the record, but Minnesota Statutes as published has no such section. The citation may be wrong."
       : "This chapter has not been fetched. Run legistutor ingest-law to add it."),
-    el("div", { class: "meta" }, outLink(node.url, "Read it at the Revisor's office"), fetched ? ". The Revisor's publication is the official text. This copy is for finding and linking." : null))];
+    el("div", { class: "meta" }, outLink(node.url, "Read it at the Revisor's office"), fetched ? ". The Revisor's publication is the official text. The text on this page may be out of date." : null))];
   if (node.kind === "chapter") {
     const sections = node.sections || [];
     if (fetched && sections.length) body.push(readerCard(node, "chapter"));
@@ -1393,7 +1392,7 @@ function openStoryline(id) {
 // How long ago something last came up, measured from the end of the record, not from today.
 function quiet(last, recordEnds) {
   const days = Math.round((new Date(recordEnds) - new Date(last)) / 864e5);
-  return days <= 120 ? "active in the last 4 months of the record" : `last before a board or committee ${Math.round(days / 30)} months before the record ends`;
+  return days <= 120 ? "active in the latest 4 months on record" : `last before a board or committee ${Math.round(days / 30)} months before the latest record`;
 }
 let EXPLORE = null, exploreReady = null;
 function loadExplore() { return exploreReady || (exploreReady = fetchExplore()); }
