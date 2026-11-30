@@ -738,7 +738,7 @@ function renderMatter(data) {
       card.url ? el("div", { class: "meta" }, outLink(card.url, "Open in Legistar")) : null),
     data.tags ? el("div", { class: "card" },
       el("h2", {}, "Summary"),
-      data.tags.gist ? [el("div", {}, data.tags.gist), el("div", { class: "meta" }, `Written by ${data.tags.model}. The title and text are the record.`)]
+      data.tags.gist ? [el("div", {}, data.tags.gist), el("div", { class: "meta" }, `Written by ${data.tags.model}.`)]
         : el("div", { class: "note" }, "No summary has been written for this matter yet."),
       el("div", { class: "chips", style: "margin-top:8px;gap:6px" }, data.tags.themes.map((t) => themePill(t)),
         data.tags.storyline ? storylineLink(data.tags.storyline.id, `Storyline: ${clip(data.tags.storyline.name, 60)} (${plural(data.tags.storyline.matters, "matter")})`, { class: "pill" }) : null)) : null,
@@ -750,7 +750,7 @@ function renderMatter(data) {
         rows.map((r) => [fmtDate(r.date), r.file, r.body, r.action || "On agenda, no action yet", r.result || "", r.referred_to || ""]), `${card.file_number}-path.csv`)),
     el("div", { class: "card" },
       el("h2", {}, "Connections"),
-      el("div", { class: "sub" }, "What the record links to this matter. Select a matter to open it, a department or board to list everything attached to it, or a statute, session law or ordinance for its text and what else relies on it."),
+      el("div", { class: "sub" }),
       data.neighbours.length ? connectionsChart(card, data.neighbours) : el("div", { class: "note" }, "No links recorded.")),
     el("div", { class: "card" },
       el("h2", {}, "Text"),
